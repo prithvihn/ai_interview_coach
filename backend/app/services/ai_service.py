@@ -7,16 +7,16 @@ import os
 
 def _get_client() -> AsyncOpenAI:
     """
-    Return an OpenAI-compatible client for GitHub Models.
-    GitHub Models uses the standard OpenAI SDK with a custom base_url.
+    Return an OpenAI-compatible client pointing at the Groq endpoint.
+    Groq exposes an OpenAI-compatible API so the existing SDK works unchanged.
     """
-    if not settings.GITHUB_TOKEN:
+    if not settings.GROQ_API_KEY:
         raise RuntimeError(
-            "GITHUB_TOKEN is not set. Add it to your .env file."
+            "GROQ_API_KEY is not set. Add it to your backend/.env file."
         )
     return AsyncOpenAI(
-        api_key=settings.GITHUB_TOKEN,
-        base_url=settings.GITHUB_MODELS_ENDPOINT,
+        api_key=settings.GROQ_API_KEY,
+        base_url=settings.GROQ_BASE_URL,
     )
 
 
@@ -56,7 +56,7 @@ def _build_previous_answers_summary(session: dict) -> str:
 
 async def analyse_resume(resume_text: str, job_role: str, session_id: str) -> dict:
     """
-    Use gpt-4o to analyse a resume against a target job role.
+    Use Groq to analyse a resume against a target job role.
     Persists analysis result to session store.
     """
     client = _get_client()
@@ -64,7 +64,7 @@ async def analyse_resume(resume_text: str, job_role: str, session_id: str) -> di
     user_message = f"Job Role: {job_role}\n\nResume:\n{resume_text}"
 
     response = await client.chat.completions.create(
-        model=settings.GPT4O_MODEL,
+        model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_message},
@@ -97,7 +97,7 @@ async def generate_next_question(
     preferred_category: str | None = None,
 ) -> dict:
     """
-    Use gpt-4o-mini to generate the next interview question
+    Use Groq to generate the next interview question
     based on the session context.
     """
     session = load_session(session_id)
@@ -117,7 +117,7 @@ async def generate_next_question(
     }
 
     response = await client.chat.completions.create(
-        model=settings.GPT4O_MINI_MODEL,
+        model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(context)},
@@ -162,7 +162,7 @@ async def generate_batch_questions(
     }
 
     response = await client.chat.completions.create(
-        model=settings.GPT4O_MINI_MODEL,
+        model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(context)},
@@ -221,7 +221,7 @@ async def score_answer_with_ai(
     }
 
     response = await client.chat.completions.create(
-        model=settings.GPT4O_MODEL,  # Use gpt-4o for better analysis quality
+        model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(user_payload)},
@@ -274,7 +274,7 @@ async def generate_session_report(session_id: str) -> dict:
     system_prompt = _load_prompt("session_report")
 
     response = await client.chat.completions.create(
-        model=settings.GPT4O_MODEL,
+        model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(session)},
@@ -321,7 +321,7 @@ async def generate_interviewer_reaction(
     }
 
     response = await client.chat.completions.create(
-        model=settings.GPT4O_MINI_MODEL,   # Fast model — reaction should be quick
+        model=settings.GROQ_MODEL,
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": json.dumps(context)},

@@ -9,15 +9,10 @@ _PROJECT_ROOT = os.path.dirname(_BACKEND_DIR)
 
 
 class Settings(BaseSettings):
-    # GitHub Models API
-    GITHUB_TOKEN: str = ""
-
-    # GitHub Models endpoint (OpenAI-compatible)
-    GITHUB_MODELS_ENDPOINT: str = "https://models.inference.ai.azure.com"
-
-    # Models
-    GPT4O_MODEL: str = "gpt-4o"
-    GPT4O_MINI_MODEL: str = "gpt-4o-mini"
+    # Groq API (OpenAI-compatible endpoint)
+    GROQ_API_KEY: str = ""
+    GROQ_BASE_URL: str = "https://api.groq.com/openai/v1"
+    GROQ_MODEL: str = "openai/gpt-oss-20b"
 
     # CORS
     ALLOWED_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:5173"]
